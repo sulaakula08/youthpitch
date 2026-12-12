@@ -1,5 +1,6 @@
 import { CITY, COSTS, PAIRS, PATHS, TASKS, EMPLOYERS } from './data.js';
 import { STR } from './i18n.js';
+import { mountIcons, ic } from './icons.js';
 import { buildProfile, topTags, rankPaths, rankTasks, compareCities, makeCode, checkCode, newSid, tg } from './engine.js';
 
 // ---------- Состояние (только localStorage, без сервера) ----------
@@ -43,20 +44,21 @@ function share(text) {
 
 // ---------- Общие куски разметки ----------
 function chips(task) {
-  return `<span class="chip">⏱ ${task.hours} ${t('hours')}</span>
-    <span class="chip">${task.format === 'online' ? '🏠 ' + t('online') : '👥 ' + t('group')}</span>
+  return `<span class="chip">${ic('clock')} ${task.hours} ${t('hours')}</span>
+    <span class="chip">${task.format === 'online' ? ic('home') + ' ' + t('online') : ic('users') + ' ' + t('group')}</span>
     <span class="chip">${task.minAge}${t('age')}</span>`;
 }
 function taskCard(r) {
   const x = r.task, p = pathById(x.path), st = S.tasks[x.id];
   return `<a class="card task" href="#/task/${x.id}">
-    <div class="task-top"><span class="emoji">${p.e}</span>
+    <div class="task-top">${tile(p)}
       <div><b>${esc(L(x.title))}</b><small>${esc(L(EMPLOYERS[x.emp]))}</small></div>
       ${st ? `<span class="badge st-${st.st}">${t('st_' + st.st)}</span>` : ''}</div>
     <div class="row">${chips(x)}</div>
     ${r.reasons && r.reasons.length ? `<div class="reasons">${r.reasons.map(k => `<span>✓ ${t('r_' + k)}</span>`).join('')}</div>` : ''}
   </a>`;
 }
+const tile = (p, cls = '') => `<span class="tile t-${p.id} ${cls}">${ic(p.id)}</span>`;
 const testBadge = () => CITY.isTestData ? `<span class="test">${t('testData')}</span>` : '';
 
 // ---------- Экраны ----------
@@ -65,10 +67,10 @@ const V = {};
 V.home = () => `
   <section class="hero">
     <div class="hero-mark"><svg class="mark"><use href="#qmark"/></svg><span>qadam</span><small>қадам · шаг</small></div>
-    <div class="city">📍 ${esc(L(CITY.name))} ${testBadge()}</div>
+    <div class="city">${ic('pin')} ${esc(L(CITY.name))} ${testBadge()}</div>
     <h1>${t('heroA')}<br><mark>${t('heroB')}</mark><br>${t('heroC')}</h1>
     <p class="lead">${t('heroSub')}</p>
-    <ul class="feats"><li>🔓 ${t('f1')}</li><li>📶 ${t('f2')}</li><li>🛡️ ${t('f3')}</li></ul>
+    <ul class="feats"><li><i>${ic('unlock')}</i>${t('f1')}</li><li><i>${ic('signal')}</i>${t('f2')}</li><li><i>${ic('shield')}</i>${t('f3')}</li></ul>
     <a class="btn primary big" href="${S.quiz ? '#/paths' : '#/quiz'}">${t('start')} →</a>
     <a class="btn ghost" href="#/biz">${t('iAmEmployer')}</a>
   </section>
@@ -83,18 +85,18 @@ V.quiz = () => {
   if (Q.i === 0) body = `<h2>${t('qAge')}</h2><p class="muted">${t('qAgeHint')}</p>
       <div class="grid4">${[14, 15, 16, 17].map(a => `<button class="opt big" data-act="age" data-v="${a}">${a}</button>`).join('')}</div>`;
   else if (Q.i === 1) body = `<h2>${t('qHours')}</h2><div class="stack">
-      <button class="opt" data-act="hours" data-v="2">⏱ ${t('h2')}</button>
-      <button class="opt" data-act="hours" data-v="3">⏳ ${t('h3')}</button></div>`;
+      <button class="opt" data-act="hours" data-v="2">${ic('clock', 'lg')} ${t('h2')}</button>
+      <button class="opt" data-act="hours" data-v="3">${ic('hourglass', 'lg')} ${t('h3')}</button></div>`;
   else if (Q.i === 2) body = `<h2>${t('qFormat')}</h2><div class="stack">
-      <button class="opt" data-act="format" data-v="online">🏠 ${t('fmOnline')}</button>
-      <button class="opt" data-act="format" data-v="group">👥 ${t('fmGroup')}</button>
-      <button class="opt" data-act="format" data-v="any">🤷 ${t('fmAny')}</button></div>`;
+      <button class="opt" data-act="format" data-v="online">${ic('home', 'lg')} ${t('fmOnline')}</button>
+      <button class="opt" data-act="format" data-v="group">${ic('users', 'lg')} ${t('fmGroup')}</button>
+      <button class="opt" data-act="format" data-v="any">${ic('any', 'lg')} ${t('fmAny')}</button></div>`;
   else {
     const pr = PAIRS[Q.i - 3];
     body = `<h2>${t('qPair')}</h2><div class="pair">
-      <button class="opt pick" data-act="pair" data-v="a"><span class="e">${pr.a.e}</span>${esc(L(pr.a))}</button>
+      <button class="opt pick" data-act="pair" data-v="a"><span class="e">${ic(pr.a.i)}</span>${esc(L(pr.a))}</button>
       <span class="or">/</span>
-      <button class="opt pick" data-act="pair" data-v="b"><span class="e">${pr.b.e}</span>${esc(L(pr.b))}</button></div>
+      <button class="opt pick" data-act="pair" data-v="b"><span class="e">${ic(pr.b.i)}</span>${esc(L(pr.b))}</button></div>
       <button class="link" data-act="pair" data-v="">${t('skip')}</button>`;
   }
   return `<div class="quiz">
@@ -126,31 +128,31 @@ V.paths = () => {
     <div class="paths">${ranked.map((r, i) => {
       const p = r.path, pc = Math.round(r.score * 100);
       return `<a class="card path ${i === 0 ? 'first' : ''}" href="#/path/${p.id}">
-        <div class="path-top"><span class="emoji big">${p.e}</span><div><b>${esc(L(p.name))}</b>
+        <div class="path-top">${tile(p, 'big')}<div><b>${esc(L(p.name))}</b>
           <small>${p.employers} ${t('orgs')}</small></div><span class="pct">${pc}%</span></div>
         <div class="money"><span>${t('from')}<b>${tg(p.steps[0].s)}</b></span><span class="arrow">→</span><span>${t('to')}<b>${tg(p.steps[2].s)}</b></span></div>
         <div class="meter"><i style="width:${pc}%"></i></div></a>`;
     }).join('')}</div>
     <h2 class="h">${t('tasksForYou')}</h2>
     ${tasks.length ? tasks.map(taskCard).join('') : `<p class="card muted">${t('noTasks')}</p>`}
-    <button class="btn ghost" data-act="retake">↺ ${t('retake')}</button>
+    <button class="btn ghost" data-act="retake">${ic('refresh')} ${t('retake')}</button>
     ${testNote()}`;
 };
-const testNote = () => CITY.isTestData ? `<p class="note">⚠️ ${t('cmpNote')}</p>` : '';
+const testNote = () => CITY.isTestData ? `<p class="note">${ic('warn')} ${t('cmpNote')}</p>` : '';
 
 V.path = id => {
   const p = pathById(id); if (!p) return V.paths();
   const prof = S.quiz ? profile() : p.tags;
   const tasks = rankTasks(prof, S.quiz || { age: 17, hours: 9, format: 'any' }, TASKS.filter(x => x.path === id), PATHS);
   return `<a class="link" href="#/paths">← ${t('navPaths')}</a>
-    <h1 class="title"><span class="emoji big">${p.e}</span> ${esc(L(p.name))}</h1>
+    <h1 class="title">${tile(p, 'big')} ${esc(L(p.name))}</h1>
     <p class="muted">${p.employers} ${t('orgs')} · ${esc(L(CITY.name))} ${testBadge()}</p>
     <h3>${t('ladder')}</h3>
     <ol class="ladder">${p.steps.slice().reverse().map((s, i) => `<li class="l${2 - i}">
       <span class="lvl">${t('lv' + (2 - i))}</span><b>${esc(L(s))}</b><span class="sal">${tg(s.s)}</span></li>`).join('')}</ol>
     <p class="muted small">${t('yearsToMid', { n: p.yearsToMid })}</p>
-    <div class="card soft"><b>🎓 ${t('study')}</b><p>${esc(L(p.study))}</p></div>
-    <a class="btn accent" href="#/compare/${p.id}">⚖️ ${t('compareBtn')}</a>
+    <div class="card soft"><b>${ic('cap')} ${t('study')}</b><p>${esc(L(p.study))}</p></div>
+    <a class="btn accent" href="#/compare/${p.id}">${ic('scale')} ${t('compareBtn')}</a>
     <h3>${t('pathTasks')}</h3>
     ${tasks.length ? tasks.map(taskCard).join('') : `<p class="card muted">${t('noTasks')}</p>`}`;
 };
@@ -170,7 +172,7 @@ V.compare = id => {
   const verdict = Math.abs(c.diff) < 15000 ? t('cmpEqual')
     : t('cmpMore', { c: L(c.diff > 0 ? home.name : other.name), n: tg(Math.abs(c.diff)) });
   return `<a class="link" href="#/path/${p.id}">← ${esc(L(p.name))}</a>
-    <h1 class="title">⚖️ ${t('cmpTitle')}</h1>
+    <h1 class="title">${ic('scale', 'xl')} ${t('cmpTitle')}</h1>
     <p class="muted">${t('cmpSub')}</p>
     <div class="seg">${[0, 1, 2].map(i => `<button class="${i === LV ? 'on' : ''}" data-act="lv" data-v="${i}">${t('lv' + i)}</button>`).join('')}</div>
     <label class="toggle"><input type="checkbox" data-act="fam" ${S.fam ? 'checked' : ''}><span></span>${t('withFamily')}</label>
@@ -183,10 +185,10 @@ V.task = id => {
   const x = taskById(id); if (!x) return V.paths();
   const e = EMPLOYERS[x.emp], p = pathById(x.path), st = S.tasks[id];
   let action;
-  if (!st) action = `<button class="btn primary big" data-act="take" data-v="${id}">✋ ${t('take')}</button>`;
+  if (!st) action = `<button class="btn primary big" data-act="take" data-v="${id}">${ic('plus')} ${t('take')}</button>`;
   else if (st.st === 'done') action = stamp(x, st, true);
-  else action = `<div class="card soft"><b>✅ ${t('taken')}</b>
-      <a class="btn wa big" data-act="send" data-v="${id}" href="${wa(e.phone, msgFor(x))}" target="_blank" rel="noopener">${t('send')}</a>
+  else action = `<div class="card soft"><b>${ic('check')} ${t('taken')}</b>
+      <a class="btn wa big" data-act="send" data-v="${id}" href="${wa(e.phone, msgFor(x))}" target="_blank" rel="noopener">${ic('chat')} ${t('send')}</a>
       <p class="small muted">${t('sendHint')}</p>
       <button class="link" data-act="copymsg" data-v="${id}">${t('copyText')}</button></div>
       ${st.st === 'sent' ? `<div class="card code"><b>${t('enterCode')}</b><p class="small muted">${t('codeHint')}</p>
@@ -194,20 +196,20 @@ V.task = id => {
         <button class="btn primary" data-act="code" data-v="${id}">${t('check')}</button></div></div>` : ''}`;
   return `<a class="link" href="javascript:history.back()">← ${t('back')}</a>
     <h1 class="title">${esc(L(x.title))}</h1>
-    <p class="emp">${e.verified ? '<span class="ok">✔</span>' : '<span class="warn">…</span>'} ${esc(L(e))}</p>
+    <p class="emp">${e.verified ? `<span class="ok">${ic('check')}</span>` : `<span class="warn">${ic('warn')}</span>`} ${esc(L(e))}</p>
     <div class="row">${chips(x)}</div>
     <dl class="spec">
       <dt>${t('whatDo')}</dt><dd>${esc(L(x.todo))}</dd>
       <dt>${t('whatSend')}</dt><dd>${esc(L(x.result))}</dd>
       <dt>${t('skill')}</dt><dd>${esc(L(x.skill))}</dd>
-      <dt>${t('leadsTo')}</dt><dd><a href="#/path/${p.id}">${p.e} ${esc(L(p.name))}: ${tg(p.steps[0].s)} → ${tg(p.steps[2].s)}</a></dd>
+      <dt>${t('leadsTo')}</dt><dd><a href="#/path/${p.id}">${ic(p.id)} ${esc(L(p.name))}: ${tg(p.steps[0].s)} → ${tg(p.steps[2].s)}</a></dd>
     </dl>
-    <div class="card safety"><b>🛡️ ${t('safety')}</b><ul>
-      <li>${e.verified ? t('s1') : '⚠️ ' + t('s1no')}</li><li>${t('s2')}</li>
+    <div class="card safety"><b>${ic('shield')} ${t('safety')}</b><ul>
+      <li>${e.verified ? t('s1') : ic('warn') + ' ' + t('s1no')}</li><li>${t('s2')}</li>
       <li>${t('s3', { c: esc(L(e.contact)) })}</li><li>${t('s4')}</li></ul>
       <a class="link small" target="_blank" rel="noopener" href="${wa(CITY.moderatorPhone, 'Qadam ' + x.id + ' ' + S.sid + ': ')}">${t('report')}</a></div>
     ${action}
-    <button class="btn ghost" data-act="parents" data-v="${id}">👪 ${t('askParents')}</button>`;
+    <button class="btn ghost" data-act="parents" data-v="${id}">${ic('users')} ${t('askParents')}</button>`;
 };
 function msgFor(x) {
   const u = `${baseUrl()}#/confirm?t=${x.id}&s=${S.sid}`;
@@ -216,7 +218,7 @@ function msgFor(x) {
 function stamp(x, st, big) {
   const e = EMPLOYERS[x.emp];
   return `<div class="stamp ${big ? 'big' : ''} st-${st.st}">
-    <div class="ring"><span>${pathById(x.path).e}</span></div>
+    <div class="ring">${ic(x.path)}</div>
     <div><b>${esc(L(x.title))}</b><small>${esc(L(e))}</small>
     <span class="badge st-${st.st}">${t('st_' + st.st)}${st.rating ? ' · ' + '★'.repeat(st.rating) : ''}</span>
     ${st.reinvite ? `<span class="badge again">↻ ${t('reinv')}</span>` : ''}</div></div>`;
@@ -231,8 +233,8 @@ V.pass = () => {
     <h1 class="title">${t('passport')}</h1>
     <p class="muted">${t('passStats', { a: ids.length, b: done })}</p>
     ${ids.length ? `<div class="stamps">${ids.map(id => `<a href="#/task/${id}">${stamp(taskById(id), S.tasks[id])}</a>`).join('')}</div>
-      <button class="btn accent" data-act="sharepass">📤 ${t('sharePass')}</button>`
-      : `<div class="card empty">🎫<p>${t('emptyPass')}</p><a class="btn primary" href="#/paths">${t('navPaths')} →</a></div>`}
+      <button class="btn accent" data-act="sharepass">${ic('share')} ${t('sharePass')}</button>`
+      : `<div class="card empty">${ic('passport', 'xl')}<p>${t('emptyPass')}</p><a class="btn primary" href="#/paths">${t('navPaths')} →</a></div>`}
   </div>`;
 };
 
@@ -241,16 +243,16 @@ const BZ = { org: '', contact: '', phone: '', path: 'it', title: '', todo: '', r
 V.biz = () => {
   const f = (k, type = 'text') => `<label class="fld"><span>${t('b' + k[0].toUpperCase() + k.slice(1))}</span>
     ${type === 'area' ? `<textarea data-bz="${k}" rows="2">${esc(BZ[k])}</textarea>` : `<input data-bz="${k}" type="${type}" value="${esc(BZ[k])}">`}</label>`;
-  return `<h1 class="title">🏪 ${t('bizTitle')}</h1><p class="muted">${t('bizSub')}</p>
+  return `<h1 class="title">${ic('shop', 'xl')} ${t('bizTitle')}</h1><p class="muted">${t('bizSub')}</p>
     <div class="form">${f('org')}${f('contact')}${f('phone', 'tel')}
-      <label class="fld"><span>${t('bPath')}</span><select data-bz="path">${PATHS.map(p => `<option value="${p.id}" ${BZ.path === p.id ? 'selected' : ''}>${p.e} ${esc(L(p.name))}</option>`).join('')}</select></label>
+      <label class="fld"><span>${t('bPath')}</span><select data-bz="path">${PATHS.map(p => `<option value="${p.id}" ${BZ.path === p.id ? 'selected' : ''}>${esc(L(p.name))}</option>`).join('')}</select></label>
       ${f('title')}${f('todo', 'area')}${f('result', 'area')}
       <div class="row3">
         <label class="fld"><span>${t('bHours')}</span><select data-bz="hours">${[1, 2, 3].map(h => `<option ${BZ.hours == h ? 'selected' : ''}>${h}</option>`).join('')}</select></label>
         <label class="fld"><span>${t('bAge')}</span><select data-bz="age">${[14, 15, 16].map(h => `<option ${BZ.age == h ? 'selected' : ''}>${h}</option>`).join('')}</select></label>
         <label class="fld"><span>${t('bFormat')}</span><select data-bz="format"><option value="online" ${BZ.format === 'online' ? 'selected' : ''}>${t('online')}</option><option value="group" ${BZ.format === 'group' ? 'selected' : ''}>${t('group')}</option></select></label>
       </div>
-      <fieldset class="checks"><legend>🛡️ ${t('bCheck')}</legend>
+      <fieldset class="checks"><legend>${ic('shield')} ${t('bCheck')}</legend>
         ${[1, 2, 3, 4].map(i => `<label><input type="checkbox" data-bzc="${i - 1}" ${BZ.c[i - 1] ? 'checked' : ''}> ${t('c' + i)}</label>`).join('')}</fieldset>
     </div>
     <div id="bzout">${bizOut()}</div>`;
@@ -258,12 +260,12 @@ V.biz = () => {
 function bizValid() { return BZ.org && BZ.contact && BZ.phone.replace(/\D/g, '').length >= 10 && BZ.title && BZ.todo && BZ.result && BZ.c.every(Boolean); }
 function bizOut() {
   const p = pathById(BZ.path);
-  const preview = `<h3>${t('bPreview')}</h3><div class="card task"><div class="task-top"><span class="emoji">${p.e}</span>
+  const preview = `<h3>${t('bPreview')}</h3><div class="card task"><div class="task-top">${tile(p)}
     <div><b>${esc(BZ.title || '…')}</b><small>${esc(BZ.org || '…')}</small></div></div>
     <div class="row">${chips({ hours: BZ.hours, format: BZ.format, minAge: BZ.age })}</div></div>`;
   if (!bizValid()) return preview + `<p class="note">${t('bNeed')}</p>`;
   const txt = `Qadam: новая задача\n${JSON.stringify({ org: BZ.org, contact: BZ.contact, phone: BZ.phone, path: BZ.path, title: BZ.title, todo: BZ.todo, result: BZ.result, hours: +BZ.hours, minAge: +BZ.age, format: BZ.format, safety: 'all4' })}`;
-  return preview + `<a class="btn wa big" target="_blank" rel="noopener" href="${wa(CITY.moderatorPhone, txt)}">${t('bSend')}</a>`;
+  return preview + `<a class="btn wa big" target="_blank" rel="noopener" href="${wa(CITY.moderatorPhone, txt)}">${ic('chat')} ${t('bSend')}</a>`;
 }
 
 // Экран подтверждения для работодателя
@@ -271,16 +273,16 @@ const CF = { r: 0, again: null, code: '' };
 V.confirm = q => {
   const x = taskById(q.t), sid = (q.s || '').replace(/[^0-9A-Z]/g, '');
   if (!x || sid.length !== 5) return `<div class="card">${t('cfBad')}</div>`;
-  if (CF.code) return `<h1 class="title">🙏 ${t('cfThanks')}</h1><p><b>${t('cfCode')}</b></p>
+  if (CF.code) return `<h1 class="title">${ic('check', 'xl')} ${t('cfThanks')}</h1><p><b>${t('cfCode')}</b></p>
     <div class="bigcode" data-act="copycode">${CF.code}</div>
     <button class="btn primary big" data-act="copycode">${t('copyText')}</button>
     <p class="muted small">${t('cfWhy')}</p>
-    <a class="btn ghost" href="#/biz">🏪 ${t('cfMore')}</a>`;
+    <a class="btn ghost" href="#/biz">${ic('shop')} ${t('cfMore')}</a>`;
   return `<h1 class="title">${t('cfTitle')}</h1>
     <p class="muted">${t('cfSub', { s: 'Q-' + sid })}</p>
     <div class="card"><b>${esc(L(x.title))}</b><small class="block">${esc(L(x.result))}</small></div>
     <h3>${t('cfRate')}</h3>
-    <div class="stars">${[1, 2, 3, 4, 5].map(i => `<button data-act="star" data-v="${i}" class="${i <= CF.r ? 'on' : ''}" aria-label="${i}">★</button>`).join('')}</div>
+    <div class="stars">${[1, 2, 3, 4, 5].map(i => `<button data-act="star" data-v="${i}" class="${i <= CF.r ? 'on' : ''}" aria-label="${i}"><svg viewBox="0 0 24 24" class="ic"><path d="m12 3 2.7 5.6 6.1.8-4.5 4.2 1.1 6.1L12 16.8l-5.4 2.9 1.1-6.1-4.5-4.2 6.1-.8Z" fill="currentColor" stroke="#1F1A14" stroke-width="1.6" stroke-linejoin="round"/></svg></button>`).join('')}</div>
     <h3>${t('cfAgain')}</h3>
     <div class="seg"><button class="${CF.again === true ? 'on' : ''}" data-act="again" data-v="1">${t('yes')}</button>
       <button class="${CF.again === false ? 'on' : ''}" data-act="again" data-v="0">${t('no')}</button></div>
@@ -290,7 +292,7 @@ V.confirm = q => {
 V.stats = () => {
   const keys = ['quiz', 'view', 'take', 'send', 'done', 'again'];
   const max = Math.max(1, ...keys.map(k => S.ev[k] || 0));
-  return `<h1 class="title">📈 ${t('statsTitle')}</h1>
+  return `<h1 class="title">${ic('chart', 'xl')} ${t('statsTitle')}</h1>
     <div class="funnel">${keys.map(k => `<div><span>${t('ev_' + k)}</span><i style="width:${(S.ev[k] || 0) / max * 100}%"></i><b>${S.ev[k] || 0}</b></div>`).join('')}</div>
     <p class="muted small">sid Q-${S.sid} · ${esc(JSON.stringify(S.quiz))}</p>
     <button class="btn ghost" data-act="reset">${t('reset')}</button>`;
@@ -382,5 +384,5 @@ $('#lang').addEventListener('click', () => { S.lang = S.lang === 'kk' ? 'ru' : '
 function net() { document.body.classList.toggle('off', !navigator.onLine); }
 window.addEventListener('online', net); window.addEventListener('offline', net); net();
 
-save(); render();
+mountIcons(); save(); render();
 if ('serviceWorker' in navigator && location.protocol !== 'file:') navigator.serviceWorker.register('sw.js').catch(() => {});

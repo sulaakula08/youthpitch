@@ -1,6 +1,6 @@
 // Офлайн: после первого открытия всё работает без интернета
-const V = 'qadam-v2';
-const FILES = ['./', 'index.html', 'css/app.css', 'js/app.js', 'js/data.js', 'js/engine.js', 'js/i18n.js', 'manifest.webmanifest', 'icon.svg', 'icon-maskable.svg'];
+const V = 'qadam-v3';
+const FILES = ['./', 'index.html', 'css/app.css', 'js/app.js', 'js/data.js', 'js/engine.js', 'js/i18n.js', 'js/icons.js', 'manifest.webmanifest', 'icon.svg', 'icon-maskable.svg'];
 self.addEventListener('install', e => { e.waitUntil(caches.open(V).then(c => c.addAll(FILES))); self.skipWaiting(); });
 self.addEventListener('activate', e => { e.waitUntil(caches.keys().then(ks => Promise.all(ks.filter(k => k !== V).map(k => caches.delete(k))))); self.clients.claim(); });
 // Сначала сеть (свежие данные), при её отсутствии — кэш
