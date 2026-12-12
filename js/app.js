@@ -65,7 +65,7 @@ const testBadge = () => CITY.isTestData ? `<span class="test">${t('testData')}</
 const V = {};
 
 V.home = () => `
-  <section class="hero">
+  <div class="split home-split"><section class="hero">
     <div class="hero-mark"><svg class="mark"><use href="#qmark"/></svg><span>qadam</span><small>қадам · шаг</small></div>
     <div class="city">${ic('pin')} ${esc(L(CITY.name))} ${testBadge()}</div>
     <h1>${t('heroA')}<br><mark>${t('heroB')}</mark><br>${t('heroC')}</h1>
@@ -74,7 +74,18 @@ V.home = () => `
     <a class="btn primary big" href="${S.quiz ? '#/paths' : '#/quiz'}">${t('start')} →</a>
     <a class="btn ghost" href="#/biz">${t('iAmEmployer')}</a>
   </section>
+  <aside class="hero-side" aria-hidden="true">${demoPass()}</aside></div>
+  <ol class="how">${[1, 2, 3].map(i => `<li><b>${i}</b><span>${t('how' + i)}</span></li>`).join('')}</ol>
   <div class="ornament" aria-hidden="true"></div>`;
+function demoPass() {
+  const demo = [['T01', 5, true], ['T04', 4, false], ['T07', 5, true]].filter(d => taskById(d[0]));
+  return `<div class="passport demo">
+    <div class="pass-head"><div><small>${t('yourId')}</small><b class="sid">Q-7KX2M</b></div><svg class="mark big"><use href="#qmark"/></svg></div>
+    <svg class="watermark"><use href="#qring"/></svg>
+    <h2 class="title">${t('passport')}</h2><p class="muted">${t('demoSub')}</p>
+    <div class="stamps">${demo.map(([id, r, a]) => stamp(taskById(id), { st: 'done', rating: r, reinvite: a })).join('')}</div>
+    <span class="demo-tag">${t('demo')}</span></div>`;
+}
 
 // Квиз: шаги 0 возраст, 1 время, 2 формат, 3.. пары
 let Q = null;
@@ -99,7 +110,7 @@ V.quiz = () => {
       <button class="opt pick" data-act="pair" data-v="b"><span class="e">${ic(pr.b.i)}</span>${esc(L(pr.b))}</button></div>
       <button class="link" data-act="pair" data-v="">${t('skip')}</button>`;
   }
-  return `<div class="quiz">
+  return `<div class="quiz narrow">
     <div class="qhead">${Q.i > 0 ? `<button class="link" data-act="qback">← ${t('back')}</button>` : '<span></span>'}
       <span class="muted">${t('step')} ${Q.i + 1}/${total}</span></div>
     <div class="progress"><i style="width:${pct}%"></i></div>${body}</div>`;
@@ -134,7 +145,7 @@ V.paths = () => {
         <div class="meter"><i style="width:${pc}%"></i></div></a>`;
     }).join('')}</div>
     <h2 class="h">${t('tasksForYou')}</h2>
-    ${tasks.length ? tasks.map(taskCard).join('') : `<p class="card muted">${t('noTasks')}</p>`}
+    <div class="tasks">${tasks.length ? tasks.map(taskCard).join('') : `<p class="card muted">${t('noTasks')}</p>`}</div>
     <button class="btn ghost" data-act="retake">${ic('refresh')} ${t('retake')}</button>
     ${testNote()}`;
 };
@@ -147,14 +158,16 @@ V.path = id => {
   return `<a class="link" href="#/paths">← ${t('navPaths')}</a>
     <h1 class="title">${tile(p, 'big')} ${esc(L(p.name))}</h1>
     <p class="muted">${p.employers} ${t('orgs')} · ${esc(L(CITY.name))} ${testBadge()}</p>
+    <div class="split"><div>
     <h3>${t('ladder')}</h3>
     <ol class="ladder">${p.steps.slice().reverse().map((s, i) => `<li class="l${2 - i}">
       <span class="lvl">${t('lv' + (2 - i))}</span><b>${esc(L(s))}</b><span class="sal">${tg(s.s)}</span></li>`).join('')}</ol>
     <p class="muted small">${t('yearsToMid', { n: p.yearsToMid })}</p>
     <div class="card soft"><b>${ic('cap')} ${t('study')}</b><p>${esc(L(p.study))}</p></div>
     <a class="btn accent" href="#/compare/${p.id}">${ic('scale')} ${t('compareBtn')}</a>
+    </div><div>
     <h3>${t('pathTasks')}</h3>
-    ${tasks.length ? tasks.map(taskCard).join('') : `<p class="card muted">${t('noTasks')}</p>`}`;
+    ${tasks.length ? tasks.map(taskCard).join('') : `<p class="card muted">${t('noTasks')}</p>`}</div></div>`;
 };
 
 let LV = 1;
@@ -171,14 +184,14 @@ V.compare = id => {
     <dt>${t('vacancies')}</dt><dd>${d.openings}</dd></dl></div>`;
   const verdict = Math.abs(c.diff) < 15000 ? t('cmpEqual')
     : t('cmpMore', { c: L(c.diff > 0 ? home.name : other.name), n: tg(Math.abs(c.diff)) });
-  return `<a class="link" href="#/path/${p.id}">← ${esc(L(p.name))}</a>
+  return `<div class="narrow"><a class="link" href="#/path/${p.id}">← ${esc(L(p.name))}</a>
     <h1 class="title">${ic('scale', 'xl')} ${t('cmpTitle')}</h1>
     <p class="muted">${t('cmpSub')}</p>
     <div class="seg">${[0, 1, 2].map(i => `<button class="${i === LV ? 'on' : ''}" data-act="lv" data-v="${i}">${t('lv' + i)}</button>`).join('')}</div>
     <label class="toggle"><input type="checkbox" data-act="fam" ${S.fam ? 'checked' : ''}><span></span>${t('withFamily')}</label>
     <div class="cmp">${col(home.name, c.home)}${col(other.name, c.other)}</div>
     <div class="verdict">${verdict}</div>
-    ${testNote()}`;
+    ${testNote()}</div>`;
 };
 
 V.task = id => {
@@ -198,18 +211,18 @@ V.task = id => {
     <h1 class="title">${esc(L(x.title))}</h1>
     <p class="emp">${e.verified ? `<span class="ok">${ic('check')}</span>` : `<span class="warn">${ic('warn')}</span>`} ${esc(L(e))}</p>
     <div class="row">${chips(x)}</div>
-    <dl class="spec">
+    <div class="split"><div><dl class="spec">
       <dt>${t('whatDo')}</dt><dd>${esc(L(x.todo))}</dd>
       <dt>${t('whatSend')}</dt><dd>${esc(L(x.result))}</dd>
       <dt>${t('skill')}</dt><dd>${esc(L(x.skill))}</dd>
       <dt>${t('leadsTo')}</dt><dd><a href="#/path/${p.id}">${ic(p.id)} ${esc(L(p.name))}: ${tg(p.steps[0].s)} → ${tg(p.steps[2].s)}</a></dd>
-    </dl>
+    </dl></div><div class="side">
     <div class="card safety"><b>${ic('shield')} ${t('safety')}</b><ul>
       <li>${e.verified ? t('s1') : ic('warn') + ' ' + t('s1no')}</li><li>${t('s2')}</li>
       <li>${t('s3', { c: esc(L(e.contact)) })}</li><li>${t('s4')}</li></ul>
       <a class="link small" target="_blank" rel="noopener" href="${wa(CITY.moderatorPhone, 'Qadam ' + x.id + ' ' + S.sid + ': ')}">${t('report')}</a></div>
     ${action}
-    <button class="btn ghost" data-act="parents" data-v="${id}">${ic('users')} ${t('askParents')}</button>`;
+    <button class="btn ghost" data-act="parents" data-v="${id}">${ic('users')} ${t('askParents')}</button></div></div>`;
 };
 function msgFor(x) {
   const u = `${baseUrl()}#/confirm?t=${x.id}&s=${S.sid}`;
@@ -244,7 +257,7 @@ V.biz = () => {
   const f = (k, type = 'text') => `<label class="fld"><span>${t('b' + k[0].toUpperCase() + k.slice(1))}</span>
     ${type === 'area' ? `<textarea data-bz="${k}" rows="2">${esc(BZ[k])}</textarea>` : `<input data-bz="${k}" type="${type}" value="${esc(BZ[k])}">`}</label>`;
   return `<h1 class="title">${ic('shop', 'xl')} ${t('bizTitle')}</h1><p class="muted">${t('bizSub')}</p>
-    <div class="form">${f('org')}${f('contact')}${f('phone', 'tel')}
+    <div class="split biz"><div class="form">${f('org')}${f('contact')}${f('phone', 'tel')}
       <label class="fld"><span>${t('bPath')}</span><select data-bz="path">${PATHS.map(p => `<option value="${p.id}" ${BZ.path === p.id ? 'selected' : ''}>${esc(L(p.name))}</option>`).join('')}</select></label>
       ${f('title')}${f('todo', 'area')}${f('result', 'area')}
       <div class="row3">
@@ -255,7 +268,7 @@ V.biz = () => {
       <fieldset class="checks"><legend>${ic('shield')} ${t('bCheck')}</legend>
         ${[1, 2, 3, 4].map(i => `<label><input type="checkbox" data-bzc="${i - 1}" ${BZ.c[i - 1] ? 'checked' : ''}> ${t('c' + i)}</label>`).join('')}</fieldset>
     </div>
-    <div id="bzout">${bizOut()}</div>`;
+    <div id="bzout" class="side">${bizOut()}</div></div>`;
 };
 function bizValid() { return BZ.org && BZ.contact && BZ.phone.replace(/\D/g, '').length >= 10 && BZ.title && BZ.todo && BZ.result && BZ.c.every(Boolean); }
 function bizOut() {
@@ -310,7 +323,8 @@ function go(h) { if (location.hash === h) render(); else location.hash = h; }
 function render() {
   const r = parse();
   const view = V[r.name] || V.home;
-  $('#app').innerHTML = r.name === 'confirm' ? view(r.q) : view(r.arg);
+  $('#app').innerHTML = r.name === 'confirm' ? `<div class="narrow">${view(r.q)}</div>` : view(r.arg);
+  document.body.dataset.view = r.name;
   document.documentElement.lang = S.lang === 'kk' ? 'kk' : 'ru';
   $('#lang').textContent = t('otherLang');
   document.querySelectorAll('nav a').forEach(a => a.classList.toggle('on', a.dataset.r === r.name || (a.dataset.r === 'paths' && ['path', 'compare', 'task', 'quiz'].includes(r.name))));
