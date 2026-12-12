@@ -350,7 +350,11 @@ function direction(r) {
 function transition(dir, update) {
   if (dir === 'none' || calm()) return update();
   document.documentElement.dataset.dir = dir;
-  if (document.startViewTransition) { document.startViewTransition(update); return; }
+  if (document.startViewTransition) {
+    const vt = document.startViewTransition(update); // при быстрых нажатиях браузер пропускает прошлый переход — это норма
+    vt.ready.catch(() => {}); vt.finished.catch(() => {}); vt.updateCallbackDone.catch(() => {});
+    return;
+  }
   update(); // фолбэк для браузеров без View Transitions: CSS-анимация входа
   const app = $('#app'); app.classList.remove('enter'); void app.offsetWidth; app.classList.add('enter');
 }
