@@ -124,7 +124,7 @@ function quizAnswer(act, v) {
   if (Q.i >= 3 + PAIRS.length) {
     S.quiz = { age: Q.age, hours: Q.hours, format: Q.format, answers: Q.answers };
     Q = null; ev('quiz'); save(); go('#/paths');
-  } else render();
+  } else transition('fwd', render);
 }
 
 function profile() { return buildProfile(PAIRS, S.quiz.answers); }
@@ -156,7 +156,7 @@ V.path = id => {
   const prof = S.quiz ? profile() : p.tags;
   const tasks = rankTasks(prof, S.quiz || { age: 17, hours: 9, format: 'any' }, TASKS.filter(x => x.path === id), PATHS);
   return `<a class="link" href="#/paths">← ${t('navPaths')}</a>
-    <h1 class="title">${tile(p, 'big')} ${esc(L(p.name))}</h1>
+    <h1 class="title">${tile(p, 'big vt-hero')} ${esc(L(p.name))}</h1>
     <p class="muted">${p.employers} ${t('orgs')} · ${esc(L(CITY.name))} ${testBadge()}</p>
     <div class="split"><div>
     <h3>${t('ladder')}</h3>
@@ -332,13 +332,42 @@ function render() {
   document.body.classList.toggle('home', r.name === 'home');
   document.body.classList.toggle('nonav', r.name === 'confirm' || r.name === 'quiz');
 }
+// ---------- Переходы между экранами ----------
+// Глубина экрана задаёт направление: вглубь — слайд вправо, назад — влево, между вкладками — по их порядку.
+const DEPTH = { home: 0, quiz: 1, paths: 1, pass: 1, biz: 1, stats: 1, confirm: 1, path: 2, compare: 3, task: 3 };
+const TABS = ['paths', 'pass', 'biz'];
+const tabOf = n => ['path', 'compare', 'task', 'quiz'].includes(n) ? 'paths' : n;
+const calm = () => matchMedia('(prefers-reduced-motion: reduce)').matches;
+let prevRoute = null;
+function direction(r) {
+  if (!prevRoute) return 'none';
+  const a = DEPTH[prevRoute] ?? 1, b = DEPTH[r] ?? 1;
+  if (b !== a) return b > a ? 'fwd' : 'back';
+  const i = TABS.indexOf(tabOf(prevRoute)), j = TABS.indexOf(tabOf(r));
+  if (i >= 0 && j >= 0 && i !== j) return j > i ? 'fwd' : 'back';
+  return 'fade';
+}
+function transition(dir, update) {
+  if (dir === 'none' || calm()) return update();
+  document.documentElement.dataset.dir = dir;
+  if (document.startViewTransition) { document.startViewTransition(update); return; }
+  update(); // фолбэк для браузеров без View Transitions: CSS-анимация входа
+  const app = $('#app'); app.classList.remove('enter'); void app.offsetWidth; app.classList.add('enter');
+}
+// Плитка направления «перелетает» из карточки в заголовок экрана профессии
+document.addEventListener('click', e => {
+  const tl = e.target.closest('a.card.path')?.querySelector('.tile');
+  if (tl) tl.style.viewTransitionName = 'hero-tile';
+}, true);
+
 let lastView = '';
 window.addEventListener('hashchange', () => {
   const r = parse();
   if (r.name === 'task' && lastView !== location.hash) ev('view');
   if (r.name !== 'confirm') { CF.r = 0; CF.again = null; CF.code = ''; }
   lastView = location.hash;
-  render(); window.scrollTo(0, 0);
+  const dir = direction(r.name); prevRoute = r.name;
+  transition(dir, () => { render(); window.scrollTo(0, 0); });
 });
 
 // ---------- События (делегирование) ----------
@@ -347,7 +376,7 @@ document.addEventListener('click', e => {
   const act = el.dataset.act, v = el.dataset.v;
   if (['age', 'hours', 'format', 'pair'].includes(act)) return quizAnswer(act, v);
   switch (act) {
-    case 'qback': Q.i = Math.max(0, Q.i - 1); render(); break;
+    case 'qback': Q.i = Math.max(0, Q.i - 1); transition('back', render); break;
     case 'retake': S.quiz = null; save(); go('#/quiz'); break;
     case 'lv': LV = +v; render(); break;
     case 'take': S.tasks[v] = { st: 'taken', ts: Date.now() }; ev('take'); render(); break;
@@ -398,5 +427,5 @@ $('#lang').addEventListener('click', () => { S.lang = S.lang === 'kk' ? 'ru' : '
 function net() { document.body.classList.toggle('off', !navigator.onLine); }
 window.addEventListener('online', net); window.addEventListener('offline', net); net();
 
-mountIcons(); save(); render();
+mountIcons(); save(); render(); prevRoute = parse().name;
 if ('serviceWorker' in navigator && location.protocol !== 'file:') navigator.serviceWorker.register('sw.js').catch(() => {});
