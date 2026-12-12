@@ -1,0 +1,29 @@
+<!DOCTYPE html>
+<html lang="kk">
+<head>
+<meta charset="utf-8">
+<meta name="viewport" content="width=device-width, initial-scale=1, viewport-fit=cover">
+<meta name="theme-color" content="#F4EDE0">
+<meta name="description" content="Qadam — мини-задачи от местных организаций для школьников 14–17 лет">
+<title>Qadam — қадам өз қалаңда</title>
+<link rel="manifest" href="manifest.webmanifest">
+<link rel="icon" href="icon.svg" type="image/svg+xml">
+<link rel="stylesheet" href="css/app.css">
+</head>
+<body>
+<svg width="0" height="0" style="position:absolute" aria-hidden="true"><symbol id="qmark" viewBox="0 0 64 64"><rect x="2" y="2" width="60" height="60" rx="16" fill="#0E7C6B" stroke="#1F1A14" stroke-width="3"/><circle cx="28" cy="28" r="13" fill="none" stroke="#FFFBF3" stroke-width="8"/><rect x="35" y="35" width="17" height="17" rx="3" fill="#F2B33D" stroke="#1F1A14" stroke-width="3" transform="rotate(-12 43.5 43.5)"/></symbol><symbol id="qring" viewBox="0 0 64 64"><circle cx="28" cy="28" r="13" fill="none" stroke="currentColor" stroke-width="8"/><rect x="35" y="35" width="17" height="17" rx="3" fill="currentColor" transform="rotate(-12 43.5 43.5)"/></symbol></svg>
+<header class="top">
+  <a href="#/" class="brand" aria-label="Qadam"><svg class="mark"><use href="#qmark"/></svg><span class="word">qadam</span></a>
+  <span class="offline" data-i18n="offline"></span>
+  <button id="lang" class="langbtn" aria-label="Тіл / Язык">РУС</button>
+</header>
+<main id="app"><noscript>Включите JavaScript</noscript></main>
+<nav class="bottom">
+  <a href="#/paths" data-r="paths"><span>🧭</span><small data-i18n="navPaths"></small></a>
+  <a href="#/pass" data-r="pass"><span>🎫</span><small data-i18n="navPass"></small></a>
+  <a href="#/biz" data-r="biz"><span>🏪</span><small data-i18n="navBiz"></small></a>
+</nav>
+<div id="toast" role="status" aria-live="polite"></div>
+<script type="module" src="js/app.js"></script>
+</body>
+</html>
