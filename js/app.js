@@ -432,4 +432,8 @@ function net() { document.body.classList.toggle('off', !navigator.onLine); }
 window.addEventListener('online', net); window.addEventListener('offline', net); net();
 
 mountIcons(); save(); render(); prevRoute = parse().name;
-if ('serviceWorker' in navigator && location.protocol !== 'file:') navigator.serviceWorker.register('sw.js').catch(() => {});
+if ('serviceWorker' in navigator && location.protocol !== 'file:') {
+  // Вышла новая версия — один раз перезагрузить страницу, чтобы не показывать устаревшую
+  if (navigator.serviceWorker.controller) navigator.serviceWorker.addEventListener('controllerchange', () => location.reload(), { once: true });
+  navigator.serviceWorker.register('sw.js', { updateViaCache: 'none' }).catch(() => {});
+}
